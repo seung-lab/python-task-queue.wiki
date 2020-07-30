@@ -23,6 +23,8 @@ The queue will consist of the following directory structure where the leaves are
 
 ```
 queue-directory
+    | - inserted
+    | - completions
     | - queue
             |- $unix_timestamp-$uuid1.json
             |- $unix_timestamp-$uuid2.json
@@ -71,6 +73,12 @@ If any of these steps fail due to a missing file, that's okay and as many files 
 4. Move the file to its new location.
 5. Append the new location to the movement file.
 6. Release the lock.
+
+### Counting Task Completions
+
+Iterating over the queue in order to count the number of enqueued tasks is very slow, so we provide a completions counter. While for the rest of the queue, the workers are mostly content to access different files from each other, a counter file would be highly contentious as all of them would need to touch it. Therefore, we designed the counter system to be lock-free and append-only. However, this means we are not able to simply increment numbers (`counter = counter + 1`) as this would create serious race conditions. 
+
+Therefore, we decided to counter in unary rather than binary or decimal. Each task submits one byte to be appended to the file. Since it doesn't matter what order the bytes are appended, only their quantity, the counter will be accurate at the cost of one byte per task. The size of the file in bytes then reveals the number of tasks completed. This means one billion tasks will require an additional gigabyte of space for the counter, but the size of the tasks themselves should be far larger. More likely, the counter will run into the millions of tasks, which is a very manageable few megabytes.
 
 ### Reset Task Leases
 
