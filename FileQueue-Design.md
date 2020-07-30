@@ -98,12 +98,10 @@ Synchronization is provided by the write lock of the `movements/$uuid` file. Loc
 
 ### Supporting Millions of Tasks
 
-The current version of this will probably support at most thousands of tasks at a time due to the need to list and sort the directory on every lease. There are a few solutions to this problem:
+The current version of this supports at least hundreds of thousands of tasks on a single machine. If extending to millions of tasks becomes a problem, there are a few potential solutions:
 
 1. Structure the queue as a timestamp tree so that searching and sorting take considerably less time. Queue creation would have to generate random valid times in order for the tree to not degenerate into a list.
 2. Retain a flat queue and only list a few thousand tasks at a time. Within each queue include a special task that will generate the next set of tasks when the size of the queue shrinks below a threshold.
-3. Don't sort the queue and iterate through all files until any valid file is found. This will extend the possible range of the concept but only improves the time required for search to linear from linearithmic. 
-
 
 
 
